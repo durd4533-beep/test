@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SHEX OSINT | @OCNUU</title>
+    <style>
+        :root {
+            --bg: #0a0a0a;
+            --glass: rgba(20, 20, 20, 0.6);
+            --border: rgba(255, 100, 0, 0.3);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #050505;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+        body::before {
+            content: "";
+            position: fixed;
+            top: -30%;
+            left: -30%;
+            width: 160%;
+            height: 160%;
+            background: radial-gradient(ellipse at 25% 35%, rgba(255, 69, 0, 0.3) 0%, transparent 55%),
+                radial-gradient(ellipse at 75% 65%, rgba(255, 0, 0, 0.25) 0%, transparent 55%),
+                radial-gradient(ellipse at 50% 50%, rgba(255, 140, 0, 0.2) 0%, transparent 60%);
+            filter: blur(100px);
+            z-index: 0;
+            animation: pulse 7s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 0.7; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.05); }
+        }
+        .liquid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            background: repeating-linear-gradient(45deg, transparent, transparent 50px, rgba(255, 80, 0, 0.04) 50px, rgba(255, 0, 0, 0.04) 100px);
+            backdrop-filter: blur(0.8px);
+            animation: shift 15s linear infinite;
+        }
+        @keyframes shift {
+            0% { background-position: 0 0; }
+            100% { background-position: 200px 200px; }
+        }
+        .container {
+            position: relative;
+            z-index: 2;
+            max-width: 1450px;
+            margin: 0 auto;
+            padding: 25px;
+        }
+        .header {
+            text-align: center;
+            padding: 35px 25px;
+            margin-bottom: 35px;
+            background: var(--glass);
+            backdrop-filter: blur(25px);
+            border: 1px solid var(--border);
+            border-radius: 35px;
+            box-shadow: 0 25px 60px rgba(255, 69, 0, 0.25);
+            position: relative;
+            overflow: hidden;
+        }
+        .header::after {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg, transparent, rgba(255, 69, 0, 0.2), transparent, rgba(255, 0, 0, 0.2), transparent);
+            animation: spin 12s linear infinite;
+            z-index: -1;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .logo {
+            font-size: 65px;
+            filter: drop-shadow(0 0 25px #ff4500) drop-shadow(0 0 50px #ff0000);
+            animation: float 3.5s infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+        h1 {
+            font-size: 4em;
+            font-weight: 900;
+            letter-spacing: 6px;
+            background: linear-gradient(135deg, #ff4500, #ff8c00, #ff0000, #ffaa00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 30px rgba(255, 69, 0, 0.8));
+            margin: 15px 0;
+            text-transform: uppercase;
+        }
+        .sub {
+            color: #ffaa00;
+            font-size: 1.2em;
+            letter-spacing: 4px;
+            text-shadow: 0 0 20px rgba(255, 100, 0, 0.7);
+        }
+        .tg {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 69, 0, 0.2);
+            border: 1px solid rgba(255, 100, 0, 0.6);
+            padding: 12px 25px;
+            border-radius: 50px;
+            margin-top: 15px;
+            color: #ffaa00;
+            font-weight: 700;
+            letter-spacing: 2px;
+            font-size: 1.1em;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        .tg:hover {
+            box-shadow: 0 0 35px rgba(255, 0, 0, 0.7);
+            border-color: #ff0000;
+            background: rgba(255, 0, 0, 0.25);
+            transform: scale(1.03);
+        }
+        .search {
+            display: flex;
+            gap: 10px;
+            margin: 25px 0 10px;
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(15px);
+            border-radius: 60px;
+            padding: 6px;
+            border: 1px solid rgba(255, 100, 0, 0.5);
+            box-shadow: 0 0 40px rgba(255, 69, 0, 0.35);
+        }
+        .search input {
+            flex: 1;
+            min-width: 200px;
+            background: transparent;
+            border: none;
+            padding: 18px 30px;
+            font-size: 1.2em;
+            color: #ffaa00;
+            outline: none;
+            font-family: inherit;
+        }
+        .search input::placeholder { color: rgba(255, 170, 0, 0.45); }
+        .search button {
+            background: linear-gradient(135deg, #ff4500, #cc0000);
+            border: none;
+            color: #000;
+            font-weight: bold;
+            padding: 18px 40px;
+            border-radius: 60px;
+            cursor: pointer;
+            font-size: 1.1em;
+            letter-spacing: 3px;
+            transition: all 0.3s;
+            box-shadow: 0 0 35px rgba(255, 69, 0, 0.7);
+            text-transform: uppercase;
+        }
+        .search button:hover {
+            transform: scale(1.04);
+            box-shadow: 0 0 55px rgba(255, 0, 0, 0.95);
+            background: linear-gradient(135deg, #ff6000, #ff2000);
+        }
+        .sec-title {
+            font-size: 2em;
+            margin: 45px 0 25px;
+            color: #ff8c00;
+            text-shadow: 0 0 25px rgba(255, 100, 0, 0.6);
+            padding-left: 20px;
+            border-left: 6px solid #ff4500;
+            letter-spacing: 3px;
+            font-weight: 800;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 18px;
+            margin-bottom: 35px;
+        }
+        .card {
+            background: var(--glass);
+            backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 100, 0, 0.35);
+            border-radius: 22px;
+            padding: 22px;
+            cursor: pointer;
+            transition: all 0.4s;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            text-decoration: none;
+            color: inherit;
+        }
+        .card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -120%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 69, 0, 0.25), transparent);
+            transition: left 0.7s;
+        }
+        .card:hover::before { left: 120%; }
+        .card:hover {
+            transform: translateY(-6px) scale(1.03);
+            border-color: rgba(255, 0, 0, 0.9);
+            box-shadow: 0 25px 60px rgba(255, 69, 0, 0.55), 0 0 35px rgba(255, 0, 0, 0.4);
+            background: rgba(35, 12, 0, 0.75);
+        }
+        .icon {
+            font-size: 2.8em;
+            filter: drop-shadow(0 0 12px #ff4500);
+            min-width: 55px;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+        .card:hover .icon { transform: scale(1.1); }
+        .info h3 {
+            color: #ffaa00;
+            font-size: 1.2em;
+            margin-bottom: 6px;
+            letter-spacing: 1px;
+            font-weight: 700;
+        }
+        .info p {
+            color: rgba(255, 210, 120, 0.8);
+            font-size: 0.9em;
+            margin-bottom: 8px;
+        }
+        .tag {
+            display: inline-block;
+            background: rgba(255, 69, 0, 0.25);
+            border: 1px solid rgba(255, 100, 0, 0.5);
+            padding: 4px 14px;
+            border-radius: 25px;
+            font-size: 0.75em;
+            color: #ffaa00;
+            letter-spacing: 1.5px;
+            font-weight: 600;
+        }
+        .footer {
+            text-align: center;
+            padding: 30px;
+            margin-top: 50px;
+            background: var(--glass);
+            backdrop-filter: blur(25px);
+            border-radius: 35px;
+            border: 1px solid var(--border);
+            color: #ff8c00;
+            letter-spacing: 3px;
+            box-shadow: 0 -15px 50px rgba(255, 0, 0, 0.2);
+            font-weight: 600;
+        }
+        @media (max-width: 768px) {
+            h1 { font-size: 2.5em; }
+            .grid { grid-template-columns: 1fr; }
+            .search { flex-direction: column; border-radius: 30px; }
+            .search button { border-radius: 30px; width: 100%; }
+            .sec-title { font-size: 1.5em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="liquid"></div>
+    <div class="container">
+        <div class="header">
+            <div class="logo">⛧☠︎⛧</div>
+            <h1>SHEX OSINT</h1>
+            <div class="sub">⎯⎯⎯ ⚡ GEOSINT · REAL ESTATE · 100+ TOOLS ⚡ ⎯⎯⎯</div>
+            <a href="https://t.me/ocnuu" target="_blank" class="tg">✈️ @OCNUU</a>
+            <div class="search">
+                <input type="text" placeholder="⌘ ПОИСК ПО ИНСТРУМЕНТАМ..." id="q" oninput="f()" autocomplete="off">
+                <button onclick="document.getElementById('q').focus()">⛓ НАЙТИ</button>
+            </div>
+        </div>
+        <div class="sec-title">🌍 ГЕОИНТ / СПУТНИКИ / КАРТЫ</div>
+        <div class="grid" id="g1"></div>
+        <div class="sec-title">🏠 НЕДВИЖИМОСТЬ / КАДАСТР</div>
+        <div class="grid" id="g2"></div>
+        <div class="sec-title">👤 ПОИСК ЛЮДЕЙ / УТЕЧКИ</div>
+        <div class="grid" id="g3"></div>
+        <div class="sec-title">🚗 ТРАНСПОРТ / РЕЙСЫ / VIN</div>
+        <div class="grid" id="g4"></div>
+        <div class="sec-title">💻 IP / DOMAIN / СЕТЕВАЯ РАЗВЕДКА</div>
+        <div class="grid" id="g5"></div>
+        <div class="footer">⛧ SHEX OSINT v4.6.9 · DEMON GLASS · @OCNUU · NO ACCOUNT ⛧</div>
+    </div>
+    <script>
+        var T = {
+            g1: [
+                { n: "Google Earth", u: "https://earth.google.com", i: "🌐", d: "3D планета", t: "SPUTNIK" },
+                { n: "Google Maps", u: "https://maps.google.com", i: "🗺️", d: "Карты/панорамы", t: "MAPS" },
+                { n: "Yandex Карты", u: "https://yandex.ru/maps", i: "📍", d: "Детальные РФ", t: "MAPS" },
+                { n: "Bing Maps", u: "https://www.bing.com/maps", i: "🧭", d: "Спутник Microsoft", t: "SPUTNIK" },
+                { n: "OpenStreetMap", u: "https://www.openstreetmap.org", i: "🗾", d: "Народные карты", t: "OSM" },
+                { n: "Mapillary", u: "https://www.mapillary.com", i: "📸", d: "Уличные снимки", t: "STREET" },
+                { n: "KartaView", u: "https://kartaview.org", i: "🚘", d: "Открытые треки", t: "STREET" },
+                { n: "Sentinel Hub", u: "https://www.sentinel-hub.com", i: "🛰️", d: "Спутник ESA", t: "SAT" },
+                { n: "Zoom Earth", u: "https://zoom.earth", i: "🌍", d: "Погода/спутник", t: "LIVE" },
+                { n: "SunCalc", u: "https://www.suncalc.org", i: "☀️", d: "Солнце/тени", t: "GEO" },
+                { n: "ShadowCalculator", u: "https://shadowcalculator.eu", i: "🌓", d: "Анализ теней", t: "GEO" },
+                { n: "GeoGuessr", u: "https://www.geoguessr.com", i: "🎮", d: "Угадай место", t: "GAME" },
+                { n: "What3Words", u: "https://what3words.com", i: "🔤", d: "3 слова = точка", t: "LOC" },
+                { n: "Plus Codes", u: "https://plus.codes", i: "➕", d: "Google коды", t: "LOC" },
+                { n: "Wikimapia", u: "https://wikimapia.org", i: "📝", d: "Объекты на карте", t: "USER" },
+                { n: "GeoHack", u: "https://geohack.toolforge.org", i: "🧰", d: "Инструменты координат", t: "UTIL" },
+                { n: "PeakFinder", u: "https://www.peakfinder.org", i: "⛰️", d: "Горы/панорамы", t: "NATURE" },
+                { n: "Ventusky", u: "https://www.ventusky.com", i: "🌪️", d: "Погодные карты", t: "WEATHER" },
+                { n: "EarthCam", u: "https://www.earthcam.com", i: "📹", d: "Веб-камеры", t: "LIVE" },
+                { n: "Insecam", u: "https://www.insecam.org", i: "👁️", d: "Открытые камеры", t: "LIVE" },
+                { n: "FlightRadar24", u: "https://www.flightradar24.com", i: "✈️", d: "Рейсы онлайн", t: "AVIA" },
+                { n: "MarineTraffic", u: "https://www.marinetraffic.com", i: "🚢", d: "Суда онлайн", t: "MARINE" },
+                { n: "VesselFinder", u: "https://www.vesselfinder.com", i: "⚓", d: "Поиск судов", t: "MARINE" },
+                { n: "OpenRailwayMap", u: "https://www.openrailwaymap.org", i: "🚂", d: "Ж/д карта", t: "TRAIN" },
+                { n: "RadioReference", u: "https://www.radioreference.com", i: "📻", d: "Радиочастоты", t: "RADIO" }
+            ],
+            g2: [
+                { n: "Zillow", u: "https://www.zillow.com", i: "🏡", d: "US недвижимость", t: "US" },
+                { n: "Realtor.com", u: "https://www.realtor.com", i: "🏘️", d: "MLS база", t: "US" },
+                { n: "Redfin", u: "https://www.redfin.com", i: "🔴", d: "Агрегатор US", t: "US" },
+                { n: "Циан", u: "https://www.cian.ru", i: "🇷🇺", d: "Недвижимость РФ", t: "RU" },
+                { n: "Авито", u: "https://www.avito.ru", i: "🏢", d: "Объявления РФ", t: "RU" },
+                { n: "ДомКлик", u: "https://domclick.ru", i: "🏦", d: "Сбербанк РФ", t: "RU" },
+                { n: "ПКК Росреестр", u: "https://pkk.rosreestr.ru", i: "🗂️", d: "Кадастр РФ", t: "RU" },
+                { n: "ЕГРН", u: "https://egrn.gov.ru", i: "📜", d: "Реестр прав", t: "RU" },
+                { n: "Rightmove", u: "https://www.rightmove.co.uk", i: "🇬🇧", d: "UK недвижимость", t: "UK" },
+                { n: "OnTheMarket", u: "https://www.onthemarket.com", i: "🏴", d: "UK листинг", t: "UK" },
+                { n: "Immowelt", u: "https://www.immowelt.de", i: "🇩🇪", d: "Германия", t: "DE" },
+                { n: "Idealista", u: "https://www.idealista.com", i: "🇪🇸", d: "Испания/Италия", t: "EU" },
+                { n: "Property Finder", u: "https://www.propertyfinder.ae", i: "🇦🇪", d: "ОАЭ/Ближний Восток", t: "UAE" },
+                { n: "Juwai", u: "https://www.juwai.com", i: "🇨🇳", d: "Китай/Азия", t: "CN" },
+                { n: "Cadastre FR", u: "https://www.cadastre.gouv.fr", i: "🇫🇷", d: "Кадастр Франции", t: "FR" },
+                { n: "Land Registry UK", u: "https://www.gov.uk/search-property-information-land-registry", i: "🏛️", d: "Реестр UK", t: "UK" },
+                { n: "BlockShopper", u: "https://blockshopper.com", i: "🏠", d: "Сделки US", t: "US" },
+                { n: "PropertyShark", u: "https://www.propertyshark.com", i: "🦈", d: "Отчёты US", t: "US" },
+                { n: "WhoOwnsWhat NYC", u: "https://whoownswhat.justfix.org", i: "🗽", d: "Собственники NYC", t: "US" },
+                { n: "OpenCorporates", u: "https://opencorporates.com", i: "🏢", d: "Компании+адреса", t: "GLOBAL" }
+            ],
+            g3: [
+                { n: "WhitePages", u: "https://www.whitepages.com", i: "📖", d: "Поиск людей US", t: "US" },
+                { n: "TruePeopleSearch", u: "https://www.truepeoplesearch.com", i: "🔍", d: "Бесплатный поиск", t: "US" },
+                { n: "FastPeopleSearch", u: "https://www.fastpeoplesearch.com", i: "⚡", d: "Быстрый поиск", t: "US" },
+                { n: "Spokeo", u: "https://www.spokeo.com", i: "👤", d: "Агрегатор US", t: "US" },
+                { n: "Pipl", u: "https://pipl.com", i: "🧬", d: "Глубокий поиск", t: "GLOBAL" },
+                { n: "WebMii", u: "https://webmii.com", i: "🔗", d: "Упоминания", t: "GLOBAL" },
+                { n: "DeHashed", u: "https://dehashed.com", i: "💥", d: "Поиск утечек", t: "BREACH" },
+                { n: "Have I Been Pwned", u: "https://haveibeenpwned.com", i: "🩸", d: "Проверка email", t: "BREACH" },
+                { n: "LeakCheck", u: "https://leakcheck.io", i: "🕳️", d: "База утечек", t: "BREACH" },
+                { n: "SnusBase", u: "https://snusbase.com", i: "🗃️", d: "Поиск по базам", t: "BREACH" },
+                { n: "Intelx.io", u: "https://intelx.io", i: "🧠", d: "Разведка данных", t: "INTEL" },
+                { n: "SocialCatfish", u: "https://socialcatfish.com", i: "🐟", d: "Поиск по фото", t: "IMAGE" },
+                { n: "FaceCheck.id", u: "https://facecheck.id", i: "😶", d: "Распознавание лиц", t: "FACE" },
+                { n: "PimEyes", u: "https://pimeyes.com", i: "👁️", d: "Поиск лица", t: "FACE" },
+                { n: "TelegramDB", u: "https://telegramdb.org", i: "✈️", d: "Поиск в TG", t: "MESSENGER" },
+                { n: "VK", u: "https://vk.com", i: "🇷🇺", d: "Соцсеть РФ", t: "SOCIAL" },
+                { n: "OK.ru", u: "https://ok.ru", i: "👥", d: "Одноклассники", t: "SOCIAL" },
+                { n: "Namechk", u: "https://namechk.com", i: "✅", d: "Проверка ника", t: "USERNAME" },
+                { n: "WhatsMyName", u: "https://whatsmyname.app", i: "🏷️", d: "Ники 500+", t: "USERNAME" },
+                { n: "InstantUsername", u: "https://instantusername.com", i: "⚡", d: "Поиск ника", t: "USERNAME" }
+            ],
+            g4: [
+                { n: "VinCheckUp", u: "https://vincheckup.com", i: "🚙", d: "Проверка VIN", t: "VIN" },
+                { n: "Carfax", u: "https://www.carfax.com", i: "📋", d: "История авто", t: "VIN" },
+                { n: "Автокод", u: "https://avtokod.mos.ru", i: "🇷🇺", d: "Проверка авто РФ", t: "RU" },
+                { n: "ГИБДД", u: "https://гибдд.рф/check/auto", i: "🚔", d: "Штрафы/история", t: "RU" },
+                { n: "FlightAware", u: "https://flightaware.com", i: "🛫", d: "Трекинг рейсов", t: "AVIA" },
+                { n: "RadarBox", u: "https://www.radarbox.com", i: "📡", d: "Воздушное движение", t: "AVIA" },
+                { n: "ShipSpotting", u: "https://www.shipspotting.com", i: "🛳️", d: "Фото судов", t: "MARINE" },
+                { n: "CruiseMapper", u: "https://www.cruisemapper.com", i: "🚢", d: "Круизы онлайн", t: "MARINE" },
+                { n: "OpenSky Network", u: "https://opensky-network.org", i: "🛰️", d: "ADS-B трекинг", t: "AVIA" },
+                { n: "VINDecoderz", u: "https://www.vindecoderz.com", i: "🔧", d: "Декодер VIN", t: "VIN" }
+            ],
+            g5: [
+                { n: "Shodan", u: "https://www.shodan.io", i: "🖥️", d: "Поиск устройств", t: "IOT" },
+                { n: "Censys", u: "https://search.censys.io", i: "🔎", d: "Интернет-разведка", t: "NET" },
+                { n: "ZoomEye", u: "https://www.zoomeye.org", i: "👁️", d: "Китайский Shodan", t: "NET" },
+                { n: "FOFA", u: "https://fofa.info", i: "🔭", d: "Поиск активов", t: "NET" },
+                { n: "Onyphe", u: "https://www.onyphe.io", i: "🧅", d: "Кибер-поиск", t: "NET" },
+                { n: "SecurityTrails", u: "https://securitytrails.com", i: "📊", d: "DNS/история", t: "DNS" },
+                { n: "DNSDumpster", u: "https://dnsdumpster.com", i: "🗑️", d: "DNS разведка", t: "DNS" },
+                { n: "Whois", u: "https://who.is", i: "🔖", d: "WHOIS данные", t: "DOMAIN" },
+                { n: "ICANN Lookup", u: "https://lookup.icann.org", i: "🌐", d: "Официальный WHOIS", t: "DOMAIN" },
+                { n: "CRT.sh", u: "https://crt.sh", i: "📜", d: "SSL-сертификаты", t: "SSL" },
+                { n: "URLScan.io", u: "https://urlscan.io", i: "📸", d: "Скан сайтов", t: "SCAN" },
+                { n: "Wappalyzer", u: "https://www.wappalyzer.com", i: "🧩", d: "Технологии сайта", t: "ANALYZE" },
+                { n: "BuiltWith", u: "https://builtwith.com", i: "🏗️", d: "Стек технологий", t: "ANALYZE" },
+                { n: "SpyOnWeb", u: "https://spyonweb.com", i: "🕸️", d: "Связи сайтов", t: "ANALYZE" },
+                { n: "VirusTotal", u: "https://www.virustotal.com", i: "🦠", d: "Скан URL/файла", t: "SCAN" },
+                { n: "AbuseIPDB", u: "https://www.abuseipdb.com", i: "🚫", d: "Жалобы на IP", t: "IP" },
+                { n: "IPinfo.io", u: "https://ipinfo.io", i: "📍", d: "Геолокация IP", t: "IP" },
+                { n: "WhatIsMyIP", u: "https://www.whatismyip.com", i: "🖥️", d: "Твой IP", t: "IP" },
+                { n: "BGPView", u: "https://bgpview.io", i: "🌍", d: "BGP/ASN инфо", t: "NET" },
+                { n: "Robtex", u: "https://www.robtex.com", i: "🤖", d: "DNS/маршруты", t: "NET" },
+                { n: "AlienVault OTX", u: "https://otx.alienvault.com", i: "👽", d: "Threat intel", t: "INTEL" },
+                { n: "Pulsedive", u: "https://pulsedive.com", i: "💓", d: "Анализ угроз", t: "INTEL" },
+                { n: "Netcraft", u: "https://www.netcraft.com", i: "🛡️", d: "Фишинг/мошен.", t: "SCAN" },
+                { n: "SiteDossier", u: "https://www.sitedossier.com", i: "📁", d: "Профиль сайта", t: "ANALYZE" },
+                { n: "DNSlytics", u: "https://dnslytics.com", i: "🔬", d: "Анализ домена", t: "DNS" }
+            ]
+        };
+
+        function card(t) {
+            return '<a href="' + t.u + '" target="_blank" rel="noopener noreferrer" class="card">' +
+                '<div class="icon">' + t.i + '</div>' +
+                '<div class="info"><h3>' + t.n + '</h3><p>' + t.d + '</p><span class="tag">' + t.t + '</span></div>' +
+                '</a>';
+        }
+
+        function render(id, arr) {
+            var el = document.getElementById(id);
+            if (el) el.innerHTML = arr.map(card).join('');
+        }
+
+        function renderAll() {
+            for (var k in T) {
+                if (T.hasOwnProperty(k)) render(k, T[k]);
+            }
+        }
+
+        window.f = function() {
+            var q = (document.getElementById('q').value || '').toLowerCase().trim();
+            if (!q) { renderAll(); return; }
+            for (var k in T) {
+                if (!T.hasOwnProperty(k)) continue;
+                var filtered = T[k].filter(function(t) {
+                    return t.n.toLowerCase().indexOf(q) !== -1 ||
+                           t.d.toLowerCase().indexOf(q) !== -1 ||
+                           t.t.toLowerCase().indexOf(q) !== -1;
+                });
+                render(k, filtered);
+            }
+        };
+
+        renderAll();
+    </script>
+</body>
+</html>
